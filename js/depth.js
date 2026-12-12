@@ -197,6 +197,100 @@
     pen.drawArrays(pen.TRIANGLES, 0, 3);
   }
 
+  // The photo gallery in AI view. One hidden canvas draws every tile and the open photo, and each
+  // result is copied to a plain canvas on top of its picture. Nothing loads until AI view is first used.
+  var gallery = { tiles: [], asked: false }, viewer = document.getElementById('viewer'), open = null;
+  function startGallery() {
+    if (gallery.asked || !gl) return;
+    gallery.asked = true;
+    gallery.source = document.createElement('canvas');
+    gallery.source.width = gallery.source.height = 16;
+    var pen = gallery.source.getContext('webgl2', { antialias: false, alpha: false });
+    gallery.at = pen && prepare(pen);
+    if (!gallery.at) return;
+    gallery.gl = pen;
+    gallery.source.addEventListener('webglcontextlost', function () {
+      gallery.gl = null;
+      gallery.tiles.concat(open || []).forEach(function (item) { item.canvas.hidden = true; });
+    });
+    document.querySelectorAll('#photos button').forEach(function (holder) {
+      var picture = holder.querySelector('img'), src = picture.getAttribute('src');
+      Promise.all([load(src), load(src.replace('.jpg', '-depth.jpg'))]).then(function (images) {
+        if (!gallery.gl) return;
+        // Tiles are small, so shrink the photo first: it stays smooth and takes little memory.
+        var small = document.createElement('canvas'), scale = Math.min(1, 800 / images[0].naturalWidth);
+        small.width = Math.round(images[0].naturalWidth * scale); small.height = Math.round(images[0].naturalHeight * scale);
+        small.getContext('2d').drawImage(images[0], 0, 0, small.width, small.height);
+        var tile = layer(picture, small, images[1], images[0]);
+        tile.large = images[0];
+        gallery.tiles.push(tile); frame();
+      }).catch(function () {});
+    });
+  }
+  function layer(picture, photo, depth, original) {
+    var made = document.createElement('canvas');
+    made.hidden = true; made.setAttribute('aria-hidden', 'true');
+    picture.after(made);
+    return { picture: picture, canvas: made, photo: texture(gallery.gl, photo), depth: texture(gallery.gl, depth), map: depth, aspect: original.naturalWidth / original.naturalHeight, began: performance.now() };
+  }
+  // Draws one picture. Returns true while its own scan is still running.
+  function drawLayer(item, from, to) {
+    var pen = gallery.gl, spot = gallery.at, grown = still ? 1 : ease((performance.now() - item.began) / 1100);
+    to = Math.min(to, grown);
+    item.canvas.hidden = to <= from;
+    if (item.canvas.hidden) return grown < 1;
+    var wide = item.picture.offsetWidth, tall = item.picture.offsetHeight, scale = Math.min(window.devicePixelRatio || 1, 2);
+    var w = Math.round(wide * scale), h = Math.round(tall * scale), shape = wide / tall;
+    if (!w || !h) return false;
+    if (item.canvas.width !== w || item.canvas.height !== h) { item.canvas.width = w; item.canvas.height = h; }
+    if (gallery.source.width < w) gallery.source.width = w;
+    if (gallery.source.height < h) gallery.source.height = h;
+    // The shift, and the room it needs, grow with the scan, so the picture never jumps.
+    var amount = to - from, room = 1 - .06 * amount;
+    var x = shape > item.aspect ? room : room * shape / item.aspect, y = shape > item.aspect ? room * item.aspect / shape : room;
+    [item.photo, item.depth, item.photo, item.depth].forEach(function (made, unit) { pen.activeTexture(pen.TEXTURE0 + unit); pen.bindTexture(pen.TEXTURE_2D, made); });
+    pen.viewport(0, gallery.source.height - h, w, h);
+    pen.uniform2f(spot.coverA, x, y);
+    pen.uniform2f(spot.shiftA, .04 * amount * eased.x * x, .03 * amount * eased.y * y);
+    pen.uniform2f(spot.sweep, from, to);
+    pen.drawArrays(pen.TRIANGLES, 0, 3);
+    item.canvas.getContext('2d').drawImage(gallery.source, 0, 0, w, h, 0, 0, w, h);
+    return grown < 1;
+  }
+  function drawGallery() {
+    var busy = false;
+    if (!gallery.gl) return busy;
+    gallery.tiles.forEach(function (tile) {
+      if (sweep.y <= sweep.x) { tile.canvas.hidden = true; return; }
+      var box = tile.picture.getBoundingClientRect();
+      if (box.bottom > 0 && box.top < window.innerHeight && drawLayer(tile, sweep.x, sweep.y)) busy = true;
+    });
+    if (open) {
+      open.canvas.style.left = open.picture.offsetLeft + 'px'; open.canvas.style.top = open.picture.offsetTop + 'px';
+      open.canvas.style.width = open.picture.offsetWidth + 'px'; open.canvas.style.height = open.picture.offsetHeight + 'px';
+      if (drawLayer(open, 0, 1)) busy = true;
+    }
+    return busy;
+  }
+  // script.js opens the photo first; in AI view the scan then runs over it.
+  document.getElementById('photos').addEventListener('click', function (event) {
+    var holder = event.target.closest('button'), large = viewer.querySelector('img');
+    var tile = holder && gallery.tiles.filter(function (tile) { return holder.contains(tile.picture); })[0];
+    if (!showing || !tile || !gallery.gl) return;
+    large.decode().then(function () {
+      if (!viewer.open || open || !gallery.gl) return;
+      open = layer(large, tile.large, tile.map, tile.large);
+      open.began += 350;  // a moment to see the photo itself
+      frame();
+    }).catch(function () {});
+  });
+  viewer.addEventListener('close', function () {
+    if (!open) return;
+    open.canvas.remove();
+    if (gallery.gl) { gallery.gl.deleteTexture(open.photo); gallery.gl.deleteTexture(open.depth); }
+    open = null;
+  });
+
   // Without WebGL: the same blend with the stylesheet's photos.
   function plain(now) {
     names.forEach(function (name) {
@@ -214,7 +308,7 @@
     eased.x += dx * .08; eased.y += dy * .08;
     draw(); drawPortrait();
     if (showing && !still) { root.style.setProperty('--lean-x', (.6 + eased.x * .9).toFixed(2)); root.style.setProperty('--lean-y', (.6 + eased.y * .3).toFixed(2)); }
-    if (moving || sweeping) frame();
+    if (drawGallery() || moving || sweeping) frame();
   }
 
   function run(milliseconds, set, done) {
@@ -234,6 +328,7 @@
 
   button.addEventListener('click', function () {
     showing = !showing;
+    if (showing) startGallery();
     button.setAttribute('aria-pressed', String(showing));
     button.querySelector('.long').textContent = showing ? 'Back to the photos' : 'See what the AI sees';
     button.querySelector('.short').textContent = showing ? 'Photos' : 'AI view';
