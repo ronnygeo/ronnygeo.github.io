@@ -328,7 +328,7 @@
 
   button.addEventListener('click', function () {
     showing = !showing;
-    if (showing) startGallery();
+    if (showing) { askTilt(); startGallery(); }
     button.setAttribute('aria-pressed', String(showing));
     button.querySelector('.long').textContent = showing ? 'Back to the photos' : 'See what the AI sees';
     button.querySelector('.short').textContent = showing ? 'Photos' : 'AI view';
@@ -339,6 +339,37 @@
     if (showing) run(1100, function (t) { sweep.x = 0; sweep.y = ease(t); });
     else run(1100, function (t) { sweep.y = 1; sweep.x = ease(t); }, function () { sweep.x = sweep.y = 0; });
   });
+
+  // On phones, tilting does what the mouse does on a computer. How the phone is held counts as level,
+  // and that level slowly follows along, so it works sitting, standing or lying down.
+  var tilt = { level: null, asked: false, on: false };
+  function turn(event) {
+    if (event.beta === null || event.gamma === null) return;
+    var rad = Math.PI / 180, b = event.beta * rad, g = event.gamma * rad;
+    var angle = ((screen.orientation ? screen.orientation.angle : window.orientation) || 0) * rad;
+    // Where gravity pulls, turned to match the screen. Unlike the raw angles, it never jumps when the phone is upright.
+    var right = Math.cos(b) * Math.sin(g), up = -Math.sin(b);
+    var x = Math.asin(Math.max(-1, Math.min(1, right * Math.cos(angle) - up * Math.sin(angle)))) / rad;
+    var y = Math.atan2(-(right * Math.sin(angle) + up * Math.cos(angle)), Math.cos(b) * Math.cos(g)) / rad;
+    if (!tilt.level || tilt.angle !== angle) { tilt.level = { x: x, y: y }; tilt.angle = angle; }
+    var dx = x - tilt.level.x, dy = (y - tilt.level.y + 540) % 360 - 180;
+    tilt.level.x += dx * .006; tilt.level.y += dy * .006;
+    dx = Math.max(-1, Math.min(1, dx / 14)); dy = Math.max(-1, Math.min(1, dy / 14));
+    if (Math.abs(dx - mouse.x) + Math.abs(dy - mouse.y) < .01) return;  // a hand is never quite still
+    mouse.x = dx; mouse.y = dy; frame();
+  }
+  function followTilt() {
+    if (tilt.on) return;
+    tilt.on = true; window.addEventListener('deviceorientation', turn, { passive: true });
+  }
+  // iPhones share movement only after a tap and a yes, so the AI view button asks, once.
+  function askTilt() {
+    if (tilt.asked || tilt.on || !canTilt || !DeviceOrientationEvent.requestPermission) return;
+    tilt.asked = true;
+    DeviceOrientationEvent.requestPermission().then(function (answer) { if (answer === 'granted') followTilt(); }).catch(function () {});
+  }
+  var canTilt = !still && 'DeviceOrientationEvent' in window && window.matchMedia('(pointer: coarse)').matches;
+  if (canTilt && !DeviceOrientationEvent.requestPermission) followTilt();
 
   window.addEventListener('scroll', frame, { passive: true });
   if (!still && window.matchMedia('(hover: hover)').matches) window.addEventListener('pointermove', function (event) {
