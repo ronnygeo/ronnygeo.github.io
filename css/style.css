@@ -18,7 +18,7 @@
   --glass-color: 10, 14, 22;
   --header-color: 20, 24, 32;
   --hover: rgba(255, 255, 255, .22);
-  --emerald: #10A690;
+  --green: rgb(24, 240, 100);
   --headline: "Arima Madurai", Georgia, serif;
   --label: Figtree, "Helvetica Neue", sans-serif;
 }
@@ -87,9 +87,9 @@ main { position: relative; z-index: 0; color: #fff; background: #222; }
 #shot-sunsetbeach { background-image: url("../images/sunsetbeach.jpg"); }
 #veil { background: #000; opacity: var(--photo-dark); }
 #view { min-height: 70vh; }
-#see-depth { min-height: 2.25rem; margin-left: 1rem; padding: 0 1rem; border: 0; border-radius: 999px; background: var(--emerald); color: #0B0F1A; font: inherit; font-size: .95rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
+#see-depth { min-height: 2.25rem; margin-left: 1rem; padding: 0 1rem; border: 0; border-radius: 999px; background: var(--green); color: #04200e; font: inherit; font-size: .95rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
 #see-depth[hidden], #depth-note[hidden], #see-depth .short { display: none; }
-#see-depth:hover { background: #2BC4AC; }
+#see-depth:hover { background: #7dffab; }
 #see-depth:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 #depth-note { position: absolute; top: calc(100% + .6rem); right: 1rem; max-width: min(21rem, calc(100vw - 2rem)); margin: 0; padding: .7rem 1rem; border-radius: 14px; background: rgba(11, 15, 26, .92); color: #fff; font-size: .95rem; line-height: 1.4; }
 @media (max-width: 64rem) { #see-depth .long { display: none; } #see-depth .short { display: inline; } }
@@ -112,6 +112,7 @@ main { position: relative; z-index: 0; color: #fff; background: #222; }
 #intro-text h2 { font-size: clamp(1.1rem, 6.2vw, 3rem); white-space: nowrap; margin-top: clamp(1rem, 3vh, 1.75rem); }
 #role { display: inline-block; vertical-align: bottom; color: #fff; min-height: 1.3em; padding: 0 .5vw; border-radius: 6px; background: rgba(24, 240, 100, .8); }
 #about-me { margin: 0 -1rem; padding: 2rem; text-align: center; color: #fff; background: rgba(0, 0, 0, .7); transform: skewY(-2deg); }
+#about-me p { max-width: 36rem; margin: 0 auto; font-size: clamp(1.15rem, 2vw, 1.5rem); line-height: 1.5; text-wrap: balance; }
 #about-me > div { max-width: 60rem; margin: 0 auto; transform: skewY(2deg); }
 
 #experience .panel { max-width: 54rem; }
@@ -136,7 +137,7 @@ main { position: relative; z-index: 0; color: #fff; background: #222; }
 .tech { --per-row: 8; display: flex; flex-wrap: wrap; justify-content: center; gap: 1.75rem 1rem; }
 .tech li { flex: 0 0 calc((100% - (var(--per-row) - 1) * 1rem) / var(--per-row) - .01px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .75rem; min-height: 8.5rem; padding: .75rem .25rem; text-align: center; transition: color .3s; }
 .tech svg { width: 3rem; height: 3rem; fill: currentColor; filter: drop-shadow(0 2px 5px rgba(0, 0, 0, .45)); }
-.tech li:hover { color: #2BC4AC; }
+.tech li:hover { color: var(--green); }
 @media (max-width: 64rem) { .tech { --per-row: 4; } }
 @media (max-width: 30rem) { .tech { --per-row: 2; } }
 
