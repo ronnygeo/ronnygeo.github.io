@@ -15,6 +15,8 @@
 :root {
   --title: #fff;
   --name: #000;
+  --lean-x: .7;
+  --lean-y: .6;
   --about: rgba(0, 0, 0, .7);   /* the band behind About Me */
   --marker: #fff;
   --glass-color: 10, 14, 22;
@@ -123,9 +125,9 @@ main { position: relative; z-index: 0; color: #fff; background: #222; }
 #about-me { margin: 0 -1rem; padding: 2rem; text-align: center; color: #fff; background: var(--about); transition: background-color .8s; transform: skewY(-2deg); }
 #about-me p { max-width: 36rem; margin: 0 auto; font-size: clamp(1.15rem, 2vw, 1.5rem); line-height: 1.5; text-wrap: balance; }
 .depth-view #about-me h2, .depth-view #about-me p { text-shadow: 0 1px 5px rgba(10, 6, 24, .7); }
-#prompt { --lean-x: .7; --lean-y: .6; transition: color .8s, text-shadow .8s; }
+.layered { transition: color .8s, text-shadow .8s; }
 /* AI view: flat layers stacked behind the words, in the depth map's colors, near to far. */
-.depth-view #prompt {
+.depth-view .layered {
   color: #fff;
   text-shadow:
     calc(var(--lean-x) * 1px) calc(var(--lean-y) * 1px) 0 #12A38C,
@@ -183,9 +185,15 @@ dialog p { margin: .5rem 0 0; font-size: 1.4rem; }
 #links li { margin: .8rem 0; }
 #links a { color: #fff; text-decoration: none; }
 #links a:hover, #links a:focus-visible { text-decoration: underline; }
-#back-to-top { display: block; padding: 1.5rem; text-align: center; text-decoration: none; color: #b9b9c4; background: #191919; }
-#back-to-top:hover { color: #000; background: #ddd; }
-footer { padding: 1rem; text-align: right; color: #cacaca; background: #2e2e2e; }
+footer { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem; padding: 1.1rem 1.5rem; font-family: var(--label); font-weight: 400; font-size: .95rem; background: rgba(var(--header-color), .5); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4); backdrop-filter: blur(var(--glass-blur)) saturate(1.4); }
+footer p { margin: 0; }
+footer .credit { font-family: var(--headline); font-weight: 500; font-size: 1.2rem; }
+#back-to-top { justify-self: end; padding: .45rem 1.1rem; border-radius: 999px; color: #fff; text-decoration: none; background: rgba(255, 255, 255, .16); }
+#back-to-top:hover, #back-to-top:focus-visible { background: var(--hover); }
+@media (max-width: 40rem) {
+  footer { grid-template-columns: 1fr auto; padding: 1.1rem 1rem calc(1.1rem + env(safe-area-inset-bottom, 0px)); }
+  footer .credit { grid-column: 1 / -1; grid-row: 1; text-align: center; }
+}
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 /* Depth. Everything drifts at its own speed as it crosses the screen and sits exactly in place at
