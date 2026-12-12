@@ -227,3 +227,7 @@ footer .credit { font-family: var(--headline); font-weight: 500; font-size: 1.2r
     #portrait { animation: leave-near linear both; animation-timeline: scroll(); animation-range: 0 100vh; }
   }
 }
+
+/* Phones that share their tilt: the panels float in front of the photos. */
+.tilts main { overflow-x: clip; }  /* so a floating panel never makes the page wider */
+.tilts #intro-text, .tilts #about-me > *, .tilts .page .wrap, .tilts #links > * { translate: var(--tilt-x, 0) var(--tilt-y, 0); }

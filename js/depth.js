@@ -53,6 +53,7 @@
   var parts = [], photos = {}, names = [];
   var mouse = { x: 0, y: 0 }, eased = { x: 0, y: 0 }, sweep = { x: 0, y: 0 }, showing = false, sweeping = 0, queued = false, noteTimer;
   var gl, canvas, at = {}, width, height, photoDark = 0;
+  var tilt = { level: null, asked: false, on: false };
 
   document.querySelectorAll('main [data-photo]').forEach(function (element) {
     var name = element.dataset.photo;
@@ -149,11 +150,11 @@
     var passed = still ? 0 : Math.max(-1, Math.min(1, 1 - 2 * bottom / (bottom - top + tall)));
     var shape = width / height, room = .9;  // spare photo at the edges for the shift and the slow pan
     var x = shape > photo.aspect ? room : room * shape / photo.aspect, y = shape > photo.aspect ? room * photo.aspect / shape : room;
-    var reach = Math.min(width, height) * .028;
+    var reach = Math.min(width, height) * (tilt.on ? .05 : .028);
     gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, photo.photo);
     gl.activeTexture(gl.TEXTURE1 + unit); gl.bindTexture(gl.TEXTURE_2D, photo.depth);
     gl.uniform2f(at['cover' + side], x, y);
-    gl.uniform2f(at['shift' + side], reach * (eased.x + passed * .5) / width * x, reach * (eased.y * .6 + passed * 1.4) / height * y);
+    gl.uniform2f(at['shift' + side], reach * (eased.x + passed * .5) / width * x, reach * (eased.y * .6 + passed * (tilt.on ? .8 : 1.4)) / height * y);
     gl.uniform1f(at['pan' + side], passed * .025);
   }
 
@@ -192,7 +193,8 @@
   function drawPortrait() {
     var pen = portrait.gl, gone = still ? 0 : window.scrollY / window.innerHeight;
     if (!pen || gone > 1) return;
-    pen.uniform2f(portrait.at.shiftA, .05 * (eased.x + gone * .5), .05 * (eased.y * .5 + gone * .8));
+    var reach = tilt.on ? .075 : .05;
+    pen.uniform2f(portrait.at.shiftA, reach * (eased.x + gone * .5), reach * (eased.y * .5 + gone * .8));
     pen.uniform2f(portrait.at.sweep, sweep.x, sweep.y);
     pen.drawArrays(pen.TRIANGLES, 0, 3);
   }
@@ -307,6 +309,7 @@
     var dx = mouse.x - eased.x, dy = mouse.y - eased.y, moving = Math.abs(dx) + Math.abs(dy) > .002;
     eased.x += dx * .08; eased.y += dy * .08;
     draw(); drawPortrait();
+    if (tilt.on) { root.style.setProperty('--tilt-x', (-eased.x * 12).toFixed(1) + 'px'); root.style.setProperty('--tilt-y', (-eased.y * 9).toFixed(1) + 'px'); }  // the glass is nearest, so it moves most
     if (showing && !still) { root.style.setProperty('--lean-x', (.6 + eased.x * .9).toFixed(2)); root.style.setProperty('--lean-y', (.6 + eased.y * .3).toFixed(2)); }
     if (drawGallery() || moving || sweeping) frame();
   }
@@ -342,7 +345,6 @@
 
   // On phones, tilting does what the mouse does on a computer. How the phone is held counts as level,
   // and that level slowly follows along, so it works sitting, standing or lying down.
-  var tilt = { level: null, asked: false, on: false };
   function turn(event) {
     if (event.beta === null || event.gamma === null) return;
     var rad = Math.PI / 180, b = event.beta * rad, g = event.gamma * rad;
@@ -353,14 +355,14 @@
     var y = Math.atan2(-(right * Math.sin(angle) + up * Math.cos(angle)), Math.cos(b) * Math.cos(g)) / rad;
     if (!tilt.level || tilt.angle !== angle) { tilt.level = { x: x, y: y }; tilt.angle = angle; }
     var dx = x - tilt.level.x, dy = (y - tilt.level.y + 540) % 360 - 180;
-    tilt.level.x += dx * .006; tilt.level.y += dy * .006;
-    dx = Math.max(-1, Math.min(1, dx / 14)); dy = Math.max(-1, Math.min(1, dy / 14));
+    tilt.level.x += dx * .004; tilt.level.y += dy * .004;
+    dx = Math.max(-1, Math.min(1, dx / 10)); dy = Math.max(-1, Math.min(1, dy / 10));
     if (Math.abs(dx - mouse.x) + Math.abs(dy - mouse.y) < .01) return;  // a hand is never quite still
     mouse.x = dx; mouse.y = dy; frame();
   }
   function followTilt() {
     if (tilt.on) return;
-    tilt.on = true; window.addEventListener('deviceorientation', turn, { passive: true });
+    tilt.on = true; root.classList.add('tilts'); window.addEventListener('deviceorientation', turn, { passive: true });
   }
   // iPhones share movement only after a tap and a yes, so the AI view button asks, once.
   function askTilt() {
@@ -369,7 +371,11 @@
     DeviceOrientationEvent.requestPermission().then(function (answer) { if (answer === 'granted') followTilt(); }).catch(function () {});
   }
   var canTilt = !still && 'DeviceOrientationEvent' in window && window.matchMedia('(pointer: coarse)').matches;
-  if (canTilt && !DeviceOrientationEvent.requestPermission) followTilt();
+  // Where movement is already allowed, start now. Asking without a tap never shows a prompt: the browser just says no.
+  if (canTilt) {
+    if (!DeviceOrientationEvent.requestPermission) followTilt();
+    else DeviceOrientationEvent.requestPermission().then(function (answer) { if (answer === 'granted') followTilt(); }).catch(function () {});
+  }
 
   window.addEventListener('scroll', frame, { passive: true });
   if (!still && window.matchMedia('(hover: hover)').matches) window.addEventListener('pointermove', function (event) {
