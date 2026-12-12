@@ -10,13 +10,25 @@
   --header-tint: 0.62;    /* how dark the top bar is */
 }
 
-/* Accents: the Equilibria lilacs, and its headline and label fonts. */
+/* Two looks. Normal is white text on neutral glass; AI view (.depth-view, set by the button) turns on
+   the Equilibria lilacs. The fonts are the Equilibria headline and label fonts in both. */
 :root {
-  --lilac-deep: #5E548E;
-  --lilac: #7B5EA7;
-  --lilac-text: #D6C8F0;
+  --title: #fff;
+  --marker: #fff;
+  --glass-color: 10, 14, 22;
+  --header-color: 20, 24, 32;
+  --hover: rgba(255, 255, 255, .22);
+  --emerald: #10A690;
   --headline: "Arima Madurai", Georgia, serif;
   --label: Figtree, "Helvetica Neue", sans-serif;
+}
+.depth-view {
+  --title: #D6C8F0;
+  --marker: #A98BDB;
+  --glass-color: 32, 22, 58;
+  --header-color: 38, 28, 66;
+  --hover: #7B5EA7;
+  --name-white: .92;
 }
 
 * { box-sizing: border-box; }
@@ -25,8 +37,8 @@ body { margin: 0; font-family: "Titillium Web", "Helvetica Neue", sans-serif; fo
 h1, h2, h3 { font-weight: 300; line-height: 1.3; margin: 0 0 .5rem; }
 .page h2, .page h3, #links h2, #about-me h2 { font-family: var(--headline); font-weight: 500; }
 .page h2, #links h2 { margin-bottom: 1.5rem; }
-.page h3, .panel .sub { color: var(--lilac-text); }
-.page li::marker { color: #A98BDB; }
+.page h2, .page h3, .panel .sub, #links h2 { color: var(--title); transition: color .8s; }
+.page li::marker { color: var(--marker); }
 .top-bar, .topics, .tech, .card-links, #links ul { font-family: var(--label); font-weight: 400; }
 h1, section h2 { font-size: clamp(2rem, 5vw, 3rem); }
 h3 { font-size: 1.8rem; margin-top: 1.5rem; }
@@ -44,13 +56,13 @@ a { color: #1468a0; }
 .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 2rem; }
 
 .top-bar { position: fixed; inset: 0 0 auto; z-index: 10; display: flex; align-items: center; justify-content: space-between; min-height: 3.2rem; padding: 0 1rem; color: #fff; }
-.top-bar::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(28, 22, 46, var(--header-tint)); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); }
+.top-bar::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(var(--header-color), var(--header-tint)); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); }
 .brand { margin-right: auto; }
 #menu-toggle { margin-left: .6rem; }
 .top-bar a { color: #fff; text-decoration: none; }
 nav { display: flex; }
 nav a { padding: .7rem 1rem; }
-nav a:hover, nav a:focus-visible { background: rgba(123, 94, 167, .55); }
+nav a:hover, nav a:focus-visible { background: var(--hover); }
 #menu-toggle { display: none; padding: .5rem .9rem; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .16); color: #fff; font: inherit; }
 @media (max-width: 58rem) {
   #menu-toggle { display: block; }
@@ -75,18 +87,17 @@ main { position: relative; z-index: 0; color: #fff; background: #222; }
 #shot-sunsetbeach { background-image: url("../images/sunsetbeach.jpg"); }
 #veil { background: #000; opacity: var(--photo-dark); }
 #view { min-height: 70vh; }
-.depth-view { --name-white: .92; }
-#see-depth { min-height: 2.25rem; margin-left: 1rem; padding: 0 1rem; border: 0; border-radius: 999px; background: linear-gradient(120deg, var(--lilac-deep), #8A66C4); color: #fff; font: inherit; font-size: .95rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
+#see-depth { min-height: 2.25rem; margin-left: 1rem; padding: 0 1rem; border: 0; border-radius: 999px; background: var(--emerald); color: #0B0F1A; font: inherit; font-size: .95rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
 #see-depth[hidden], #depth-note[hidden], #see-depth .short { display: none; }
-#see-depth:hover { background: linear-gradient(120deg, var(--lilac-deep), var(--lilac)); }
+#see-depth:hover { background: #2BC4AC; }
 #see-depth:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-#depth-note { position: absolute; top: calc(100% + .6rem); right: 1rem; max-width: min(21rem, calc(100vw - 2rem)); margin: 0; padding: .7rem 1rem; border-radius: 14px; background: rgba(26, 18, 46, .92); color: #fff; font-size: .95rem; line-height: 1.4; }
+#depth-note { position: absolute; top: calc(100% + .6rem); right: 1rem; max-width: min(21rem, calc(100vw - 2rem)); margin: 0; padding: .7rem 1rem; border-radius: 14px; background: rgba(11, 15, 26, .92); color: #fff; font-size: .95rem; line-height: 1.4; }
 @media (max-width: 64rem) { #see-depth .long { display: none; } #see-depth .short { display: inline; } }
 
 /* Clear crystal: a light blur and a faint sheen, so the photo behind stays visible. No borders. */
 .glass, .tech li, .topics li {
   border-radius: var(--glass-round);
-  background: linear-gradient(135deg, rgba(255, 255, 255, var(--glass-sheen)) 0%, rgba(255, 255, 255, calc(var(--glass-sheen) * .2)) 45%, rgba(255, 255, 255, calc(var(--glass-sheen) * .55)) 100%), rgba(32, 22, 58, var(--glass-tint));
+  background: linear-gradient(135deg, rgba(255, 255, 255, var(--glass-sheen)) 0%, rgba(255, 255, 255, calc(var(--glass-sheen) * .2)) 45%, rgba(255, 255, 255, calc(var(--glass-sheen) * .55)) 100%), rgba(var(--glass-color), var(--glass-tint));
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4); backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
   box-shadow: 0 10px 30px rgba(0, 0, 0, var(--glass-shadow));
 }
@@ -111,7 +122,7 @@ main { position: relative; z-index: 0; color: #fff; background: #222; }
 .card h3 { margin-top: 0; }
 .card-links { margin: auto 0 0; }
 .card-links a { display: inline-block; margin: .5rem .5rem 0 0; padding: .3rem .9rem; color: #fff; text-decoration: none; background: rgba(255, 255, 255, .16); border-radius: 999px; }
-.card-links a:hover, .card-links a:focus-visible { background: var(--lilac); }
+.card-links a:hover, .card-links a:focus-visible { background: var(--hover); }
 #earlier { padding: 1rem 1.5rem; }
 #earlier a { color: #fff; }
 #earlier summary { cursor: pointer; font-size: 1.2rem; }
@@ -125,7 +136,7 @@ main { position: relative; z-index: 0; color: #fff; background: #222; }
 .tech { --per-row: 8; display: flex; flex-wrap: wrap; justify-content: center; gap: 1.75rem 1rem; }
 .tech li { flex: 0 0 calc((100% - (var(--per-row) - 1) * 1rem) / var(--per-row) - .01px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .75rem; min-height: 8.5rem; padding: .75rem .25rem; text-align: center; transition: color .3s; }
 .tech svg { width: 3rem; height: 3rem; fill: currentColor; filter: drop-shadow(0 2px 5px rgba(0, 0, 0, .45)); }
-.tech li:hover { color: var(--lilac-text); }
+.tech li:hover { color: #2BC4AC; }
 @media (max-width: 64rem) { .tech { --per-row: 4; } }
 @media (max-width: 30rem) { .tech { --per-row: 2; } }
 

@@ -25,7 +25,7 @@
     '  }',
     '  float after = near - layer;',
     '  uv = mix(uv, last, clamp(after / max(after + before, .0001), 0., 1.));',
-    '  vec3 seen = texture(photo, uv).rgb * (1. - dark) + vec3(.035, .02, .075) * dark;',
+    '  vec3 seen = texture(photo, uv).rgb * (1. - dark);',
     '  float d = texture(depth, uv).r;',
     '  vec3 map = mix(vec3(.17, .12, .34), vec3(.05, .38, .48), smoothstep(0., .42, d));',
     '  map = mix(map, vec3(.12, .82, .66), smoothstep(.4, 1., d));',
