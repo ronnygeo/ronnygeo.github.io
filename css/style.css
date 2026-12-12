@@ -41,6 +41,18 @@ nav a:hover, nav a:focus-visible { background: #4e4e4e; }
 #about-me { margin: 0 -1rem; padding: 2rem; text-align: center; color: #fff; background: rgba(0, 0, 0, .7); transform: skewY(-2deg); }
 #about-me > div { max-width: 60rem; margin: 0 auto; transform: skewY(2deg); }
 
+#title { margin: 0 0 .25rem; font-size: 1.5rem; }
+#experience { min-height: 0; padding-bottom: 1px; }
+.prose p { max-width: 48rem; font-size: 1.15rem; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1.5rem; margin: 1.5rem 0 2.5rem; }
+.card { display: flex; flex-direction: column; padding: 1.5rem; border: 1px solid #ddd; border-top: 4px solid #18c45c; border-radius: 3px; }
+.card h3 { margin-top: 0; }
+.card-links { margin: auto 0 0; }
+.card-links a { margin-right: 1.25rem; font-weight: 600; }
+#earlier { color: #555; }
+#earlier summary { cursor: pointer; font-size: 1.2rem; }
+#earlier ul { margin-top: .75rem; }
+
 #skills { color: #fff; text-align: center; }
 .skill-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 2rem; }
 .skill-box { display: flex; align-items: center; justify-content: center; gap: 1rem; min-height: 12rem; padding: 1rem; font-size: 4rem; color: #f4fff8; background: rgba(0, 0, 0, .8); border-radius: 3px; box-shadow: 0 2px 3px #000; }
