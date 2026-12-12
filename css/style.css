@@ -14,6 +14,7 @@
    the Equilibria lilacs. The fonts are the Equilibria headline and label fonts in both. */
 :root {
   --title: #fff;
+  --name: #000;
   --marker: #fff;
   --glass-color: 10, 14, 22;
   --header-color: 20, 24, 32;
@@ -24,11 +25,11 @@
 }
 .depth-view {
   --title: #D6C8F0;
+  --name: #fff;
   --marker: #A98BDB;
   --glass-color: 32, 22, 58;
   --header-color: 38, 28, 66;
   --hover: #7B5EA7;
-  --name-white: .92;
 }
 
 * { box-sizing: border-box; }
@@ -102,12 +103,14 @@ main { position: relative; z-index: 0; color: #fff; background: #222; }
   box-shadow: 0 10px 30px rgba(0, 0, 0, var(--glass-shadow));
 }
 .glass.light { background: linear-gradient(135deg, rgba(255, 255, 255, var(--name-white)), rgba(255, 255, 255, calc(var(--name-white) * .58)) 50%, rgba(255, 255, 255, calc(var(--name-white) * .82))); }
+.depth-view .glass.light { text-shadow: 0 1px 6px rgba(0, 0, 0, .6); background: linear-gradient(135deg, rgba(255, 255, 255, var(--glass-sheen)) 0%, rgba(255, 255, 255, calc(var(--glass-sheen) * .2)) 45%, rgba(255, 255, 255, calc(var(--glass-sheen) * .55)) 100%), rgba(var(--glass-color), .42); }
+#intro-text { transition: color .6s; }
 /* Solid tiles where the browser cannot blur, or the person asks for less transparency. */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass:not(.light), .tech li, .topics li { background: rgba(22, 28, 40, .86); } }
-@media (prefers-reduced-transparency: reduce) { .glass:not(.light), .tech li, .topics li { background: #1c212b; } .glass.light { background: #f2f2f4; } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass:not(.light), .depth-view .glass.light, .tech li, .topics li { background: rgba(22, 28, 40, .86); } }
+@media (prefers-reduced-transparency: reduce) { .glass:not(.light), .tech li, .topics li { background: #1c212b; } .glass.light { background: #f2f2f4; } .depth-view .glass.light { background: #1c212b; } }
 
 #intro { overflow: hidden; overflow: clip; min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding-top: 5rem; }
-#intro-text { width: 90%; margin: 2vh auto 5vh; padding: 3vh; text-align: center; color: #000; }
+#intro-text { width: 90%; margin: 2vh auto 5vh; padding: 3vh; text-align: center; color: var(--name); }
 #intro-img { border-radius: 14px; box-shadow: 0 6px 18px rgba(0, 0, 0, .35); margin-bottom: 1vh; }
 #intro-text h2 { font-size: clamp(1.1rem, 6.2vw, 3rem); white-space: nowrap; margin-top: clamp(1rem, 3vh, 1.75rem); }
 #role { display: inline-block; vertical-align: bottom; color: #fff; min-height: 1.3em; padding: 0 .5vw; border-radius: 6px; background: rgba(24, 240, 100, .8); }
