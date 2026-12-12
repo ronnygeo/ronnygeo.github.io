@@ -26,17 +26,19 @@ nav a:hover, nav a:focus-visible { background: #4e4e4e; }
   nav a { border: 0; border-top: 1px solid #4e4e4e; }
 }
 
-/* Parallax: the photo stays still while its section scrolls over it. A fixed layer clipped to the
-   section does this on iPhones too, where background-attachment: fixed does not work. */
-.photo { position: relative; z-index: 0; min-height: 60vh; background-color: #222; clip-path: inset(0); }
-.photo::before { content: ""; position: fixed; z-index: -1; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; background: #222 center / cover no-repeat; }
-.photo-boston::before { background-image: url("../images/boston.jpg"); }
-.photo-northeastern::before { background-image: linear-gradient(rgba(0, 0, 0, .55), rgba(0, 0, 0, .55)), url("../images/northeastern.jpg"); background-blend-mode: normal, luminosity; }
-.photo-tunnel::before { background-image: linear-gradient(rgba(0, 0, 0, .4), rgba(0, 0, 0, .4)), url("../images/tunnel.jpg"); }
-.photo-beach::before { background-image: url("../images/sunsetbeach.jpg"); }
-@media (prefers-reduced-motion: reduce) { .photo::before { position: absolute; height: 100%; } }
+/* Parallax: the photo stays still while its section scrolls over it. Each section clips a taller
+   backdrop, and the photo inside sticks to the top of the screen. background-attachment: fixed does
+   not work on iPhones, and fixed layers stop short of Safari's toolbar there. */
+.photo { position: relative; z-index: 0; min-height: 60vh; overflow: hidden; overflow: clip; background: #222; }
+.backdrop { position: absolute; z-index: -1; inset: calc(-100vh - 8rem) 0; inset: calc(-100lvh - 8rem) 0; pointer-events: none; }
+.backdrop > div { position: sticky; top: 0; height: calc(100vh + 8rem); height: calc(100lvh + 8rem); background: #222 center / cover no-repeat; }
+.photo-boston .backdrop > div { background-image: url("../images/boston.jpg"); }
+.photo-northeastern .backdrop > div { background-image: linear-gradient(rgba(0, 0, 0, .55), rgba(0, 0, 0, .55)), url("../images/northeastern.jpg"); background-blend-mode: normal, luminosity; }
+.photo-tunnel .backdrop > div { background-image: linear-gradient(rgba(0, 0, 0, .4), rgba(0, 0, 0, .4)), url("../images/tunnel.jpg"); }
+.photo-beach .backdrop > div { background-image: url("../images/sunsetbeach.jpg"); }
+@media (prefers-reduced-motion: reduce) { .backdrop { inset: 0; } .backdrop > div { position: static; height: 100%; } }
 
-#intro { min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; padding-top: 5rem; }
+#intro { min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding-top: 5rem; }
 #intro-text { width: 90%; margin: 2vh auto 5vh; padding: 3vh; text-align: center; color: #000; background: rgba(255, 255, 255, .6); }
 #intro-img { box-shadow: 1px 1px 2px #888; margin-bottom: 1vh; }
 #intro-text h2 { font-size: clamp(1.1rem, 6.2vw, 3rem); white-space: nowrap; }
