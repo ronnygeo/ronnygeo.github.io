@@ -1,3 +1,15 @@
+/* Glass settings. Edit these numbers; 0 is clear, 1 is solid. */
+:root {
+  --glass-tint: 0.2;      /* how dark the glass is */
+  --glass-sheen: 0.14;    /* the pale shine across it */
+  --glass-blur: 5px;      /* how soft the photo looks through it */
+  --glass-shadow: 0.28;   /* the shadow under it */
+  --glass-round: 18px;    /* corner roundness */
+  --name-white: 0.55;     /* how white the panel behind your name is */
+  --photo-dark: 0.5;      /* how dark the photos behind the glass are */
+  --header-tint: 0.62;    /* how dark the top bar is */
+}
+
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 3.2rem; }
 body { margin: 0; font-family: "Titillium Web", "Helvetica Neue", sans-serif; font-weight: 300; line-height: 1.6; color: #0a0a0a; background: #fefefe; }
@@ -14,7 +26,7 @@ a { color: #1468a0; }
 .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 2rem; }
 
 .top-bar { position: fixed; inset: 0 0 auto; z-index: 10; display: flex; align-items: center; justify-content: space-between; min-height: 3.2rem; padding: 0 1rem; color: #fff; }
-.top-bar::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(20, 24, 32, .62); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); }
+.top-bar::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(20, 24, 32, var(--header-tint)); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); }
 .top-bar a { color: #fff; text-decoration: none; }
 nav { display: flex; }
 nav a { padding: .7rem 1rem; }
@@ -34,18 +46,18 @@ nav a:hover, nav a:focus-visible { background: rgba(255, 255, 255, .18); }
 @supports (height: 100lvh) { .backdrop { --tall: calc(100lvh + 8rem); } }
 .backdrop > div { position: sticky; top: 0; height: calc(var(--tall) + 14vh); background: #222 center / cover no-repeat; }
 .photo-boston .backdrop > div { background-image: url("../images/boston.jpg"); }
-.photo-northeastern .backdrop > div { background-image: linear-gradient(rgba(0, 0, 0, .52), rgba(0, 0, 0, .52)), url("../images/northeastern.jpg"); }
-.photo-tunnel .backdrop > div { background-image: linear-gradient(rgba(0, 0, 0, .46), rgba(0, 0, 0, .46)), url("../images/tunnel.jpg"); }
+.photo-northeastern .backdrop > div { background-image: linear-gradient(rgba(0, 0, 0, var(--photo-dark)), rgba(0, 0, 0, var(--photo-dark))), url("../images/northeastern.jpg"); }
+.photo-tunnel .backdrop > div { background-image: linear-gradient(rgba(0, 0, 0, var(--photo-dark)), rgba(0, 0, 0, var(--photo-dark))), url("../images/tunnel.jpg"); }
 .photo-beach .backdrop > div { background-image: url("../images/sunsetbeach.jpg"); }
 
 /* Clear crystal: a light blur and a faint sheen, so the photo behind stays visible. No borders. */
 .glass, .tech li, .topics li {
-  border-radius: 18px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, .14) 0%, rgba(255, 255, 255, .03) 45%, rgba(255, 255, 255, .08) 100%), rgba(10, 14, 22, .2);
-  -webkit-backdrop-filter: blur(5px) saturate(1.4); backdrop-filter: blur(5px) saturate(1.4);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, .28);
+  border-radius: var(--glass-round);
+  background: linear-gradient(135deg, rgba(255, 255, 255, var(--glass-sheen)) 0%, rgba(255, 255, 255, calc(var(--glass-sheen) * .2)) 45%, rgba(255, 255, 255, calc(var(--glass-sheen) * .55)) 100%), rgba(10, 14, 22, var(--glass-tint));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4); backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, var(--glass-shadow));
 }
-.glass.light { background: linear-gradient(135deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, .32) 50%, rgba(255, 255, 255, .45)); }
+.glass.light { background: linear-gradient(135deg, rgba(255, 255, 255, var(--name-white)), rgba(255, 255, 255, calc(var(--name-white) * .58)) 50%, rgba(255, 255, 255, calc(var(--name-white) * .82))); }
 /* Solid tiles where the browser cannot blur, or the person asks for less transparency. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass:not(.light), .tech li, .topics li { background: rgba(22, 28, 40, .86); } }
 @media (prefers-reduced-transparency: reduce) { .glass:not(.light), .tech li, .topics li { background: #1c212b; } .glass.light { background: #f2f2f4; } }
