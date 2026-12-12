@@ -65,7 +65,7 @@ nav a:hover, nav a:focus-visible { background: rgba(255, 255, 255, .18); }
 #intro { min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding-top: 5rem; }
 #intro-text { width: 90%; margin: 2vh auto 5vh; padding: 3vh; text-align: center; color: #000; }
 #intro-img { border-radius: 14px; box-shadow: 0 6px 18px rgba(0, 0, 0, .35); margin-bottom: 1vh; }
-#intro-text h2 { font-size: clamp(1.1rem, 6.2vw, 3rem); white-space: nowrap; }
+#intro-text h2 { font-size: clamp(1.1rem, 6.2vw, 3rem); white-space: nowrap; margin-top: clamp(1rem, 3vh, 1.75rem); }
 #role { display: inline-block; vertical-align: bottom; color: #fff; min-height: 1.3em; padding: 0 .5vw; border-radius: 6px; background: rgba(24, 240, 100, .8); }
 #about-me { margin: 0 -1rem; padding: 2rem; text-align: center; color: #fff; background: rgba(0, 0, 0, .7); transform: skewY(-2deg); }
 #about-me > div { max-width: 60rem; margin: 0 auto; transform: skewY(2deg); }
