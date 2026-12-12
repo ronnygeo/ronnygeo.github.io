@@ -15,6 +15,7 @@
 :root {
   --title: #fff;
   --name: #000;
+  --about: rgba(0, 0, 0, .7);   /* the band behind About Me */
   --marker: #fff;
   --glass-color: 10, 14, 22;
   --header-color: 20, 24, 32;
@@ -27,6 +28,7 @@
 .depth-view {
   --title: #D6C8F0;
   --name: #fff;
+  --about: rgba(22, 14, 44, .3);
   --word: #8F63D9;
   --tile-hover: #D6C8F0;
   --marker: #A98BDB;
@@ -106,7 +108,7 @@ main { position: relative; z-index: 0; color: #fff; background: #222; }
   box-shadow: 0 10px 30px rgba(0, 0, 0, var(--glass-shadow));
 }
 .glass.light { background: linear-gradient(135deg, rgba(255, 255, 255, var(--name-white)), rgba(255, 255, 255, calc(var(--name-white) * .58)) 50%, rgba(255, 255, 255, calc(var(--name-white) * .82))); }
-.depth-view .glass.light { text-shadow: 0 1px 6px rgba(0, 0, 0, .6); background: linear-gradient(135deg, rgba(255, 255, 255, var(--glass-sheen)) 0%, rgba(255, 255, 255, calc(var(--glass-sheen) * .2)) 45%, rgba(255, 255, 255, calc(var(--glass-sheen) * .55)) 100%), rgba(var(--glass-color), .42); }
+.depth-view .glass.light { background: linear-gradient(135deg, rgba(255, 255, 255, var(--glass-sheen)) 0%, rgba(255, 255, 255, calc(var(--glass-sheen) * .2)) 45%, rgba(255, 255, 255, calc(var(--glass-sheen) * .55)) 100%), rgba(var(--glass-color), .42); }
 #intro-text { transition: color .6s; }
 /* Solid tiles where the browser cannot blur, or the person asks for less transparency. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass:not(.light), .depth-view .glass.light, .tech li, .topics li { background: rgba(22, 28, 40, .86); } }
@@ -114,13 +116,26 @@ main { position: relative; z-index: 0; color: #fff; background: #222; }
 
 #intro { overflow: hidden; overflow: clip; min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding-top: 5rem; }
 #intro-text { width: 90%; margin: 2vh auto 5vh; padding: 3vh; text-align: center; color: var(--name); }
-#portrait { position: relative; width: 150px; height: 150px; margin: 0 auto 1rem; border-radius: 14px; overflow: hidden; box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
+#portrait { position: relative; width: 150px; height: 150px; margin: 0 auto 1rem; border-radius: 14px; overflow: hidden; }
 #portrait img, #portrait canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 #intro-text h2 { font-size: clamp(1.1rem, 6.2vw, 3rem); white-space: nowrap; margin-top: clamp(1rem, 3vh, 1.75rem); }
 #role { display: inline-block; vertical-align: bottom; color: #fff; min-height: 1.3em; padding: 0 .5vw; border-radius: 6px; background: var(--word); transition: background-color .6s; }
-#about-me { margin: 0 -1rem; padding: 2rem; text-align: center; color: #fff; background: rgba(0, 0, 0, .7); transform: skewY(-2deg); }
+#about-me { margin: 0 -1rem; padding: 2rem; text-align: center; color: #fff; background: var(--about); transition: background-color .8s; transform: skewY(-2deg); }
 #about-me p { max-width: 36rem; margin: 0 auto; font-size: clamp(1.15rem, 2vw, 1.5rem); line-height: 1.5; text-wrap: balance; }
-#about-me .twist { margin-top: .4rem; font-family: var(--headline); font-weight: 500; color: var(--title); transition: color .8s; }
+.depth-view #about-me h2, .depth-view #about-me p { text-shadow: 0 1px 5px rgba(10, 6, 24, .7); }
+#prompt { --lean-x: .7; --lean-y: .6; transition: color .8s, text-shadow .8s; }
+/* AI view: flat layers stacked behind the words, in the depth map's colors, near to far. */
+.depth-view #prompt {
+  color: #fff;
+  text-shadow:
+    calc(var(--lean-x) * 1px) calc(var(--lean-y) * 1px) 0 #12A38C,
+    calc(var(--lean-x) * 2px) calc(var(--lean-y) * 2px) 0 #138F8C,
+    calc(var(--lean-x) * 3px) calc(var(--lean-y) * 3px) 0 #17838F,
+    calc(var(--lean-x) * 4px) calc(var(--lean-y) * 4px) 0 #3A5F97,
+    calc(var(--lean-x) * 5px) calc(var(--lean-y) * 5px) 0 #5A479A,
+    calc(var(--lean-x) * 6px) calc(var(--lean-y) * 6px) 0 #46307A;
+}
+#about-me .twist { margin-top: 1.4rem; font-size: clamp(1.35rem, 2.4vw, 1.8rem); font-family: var(--headline); font-weight: 500; color: var(--title); transition: color .8s; }
 #about-me > div { max-width: 60rem; margin: 0 auto; transform: skewY(2deg); }
 
 #experience .panel { max-width: 54rem; }
@@ -152,11 +167,15 @@ main { position: relative; z-index: 0; color: #fff; background: #222; }
 #photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 1rem; margin: 2rem 0; padding: 1rem; }
 #photos button { padding: 0; border: 0; border-radius: 10px; overflow: hidden; overflow: clip; height: 14rem; background: none; cursor: zoom-in; }
 #photos img { display: block; width: 100%; height: 100%; object-fit: cover; }
-dialog { max-width: min(90vw, 60rem); padding: 1.5rem; border: 0; text-align: center; }
-dialog::backdrop { background: rgba(10, 10, 10, .7); }
-dialog img { max-width: 100%; max-height: 75vh; }
+dialog { max-width: min(90vw, 60rem); padding: 1.5rem; border: 0; text-align: center; color: #fff; border-radius: var(--glass-round);
+  background: linear-gradient(135deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .04) 45%, rgba(255, 255, 255, .1)), rgba(var(--glass-color), .45);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
+dialog::backdrop { background: rgba(0, 0, 0, .45); }
+dialog img { display: block; margin: 1.25rem auto 0; max-width: 100%; max-height: 70vh; border-radius: 10px; }
 dialog p { margin: .5rem 0 0; font-size: 1.4rem; }
-#viewer-close { position: absolute; top: 0; right: .5rem; border: 0; background: none; font-size: 1.8rem; cursor: pointer; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { dialog { background: #161c28; } }
+@media (prefers-reduced-transparency: reduce) { dialog { background: #161c28; } }
+#viewer-close { position: absolute; top: .2rem; right: .4rem; width: 2.5rem; height: 2.5rem; border: 0; background: none; color: #fff; font-size: 1.8rem; line-height: 1; cursor: pointer; }
 
 #links { min-height: 60vh; padding: 4rem 0; color: #f4fff8; }
 #links h2 { text-align: center; }
@@ -176,7 +195,7 @@ footer { padding: 1rem; text-align: right; color: #cacaca; background: #2e2e2e; 
   @supports (animation-timeline: view()) {
     @keyframes drift { from { transform: translate3d(0, var(--d), 0); } to { transform: translate3d(0, calc(-1 * var(--d)), 0); } }
     @keyframes inside { from { transform: translate3d(0, -23%, 0); } to { transform: none; } }
-    @keyframes leave { to { transform: translate3d(0, 12vh, 0); } }
+    @keyframes leave { to { transform: translate3d(0, 8vh, 0); } }
     @keyframes leave-near { to { transform: translate3d(0, -6vh, 0); } }
 
     #photos img { height: 130%; animation: inside linear both; animation-timeline: view(); }

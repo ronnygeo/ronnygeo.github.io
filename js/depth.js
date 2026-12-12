@@ -49,7 +49,7 @@
 
   var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var root = document.documentElement, stage = document.getElementById('stage'), veil = document.getElementById('veil');
-  var button = document.getElementById('see-depth'), note = document.getElementById('depth-note');
+  var button = document.getElementById('see-depth'), note = document.getElementById('depth-note'), prompt = document.getElementById('prompt');
   var parts = [], photos = {}, names = [];
   var mouse = { x: 0, y: 0 }, eased = { x: 0, y: 0 }, sweep = { x: 0, y: 0 }, showing = false, sweeping = 0, queued = false, noteTimer;
   var gl, canvas, at = {}, width, height, photoDark = 0;
@@ -213,6 +213,7 @@
     var dx = mouse.x - eased.x, dy = mouse.y - eased.y, moving = Math.abs(dx) + Math.abs(dy) > .002;
     eased.x += dx * .08; eased.y += dy * .08;
     draw(); drawPortrait();
+    if (showing && !still) { prompt.style.setProperty('--lean-x', (.6 + eased.x * .9).toFixed(2)); prompt.style.setProperty('--lean-y', (.6 + eased.y * .3).toFixed(2)); }
     if (moving || sweeping) frame();
   }
 
