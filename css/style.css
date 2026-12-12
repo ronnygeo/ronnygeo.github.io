@@ -26,13 +26,15 @@ nav a:hover, nav a:focus-visible { background: #4e4e4e; }
   nav a { border: 0; border-top: 1px solid #4e4e4e; }
 }
 
-.photo { min-height: 60vh; background: #222 center / cover no-repeat fixed; }
-.photo-boston { background-image: url("../images/boston.jpg"); }
-.photo-northeastern { background-image: url("../images/northeastern.jpg"); }
-.photo-tunnel { background-image: url("../images/tunnel.jpg"); }
-.photo-beach { background-image: url("../images/sunsetbeach.jpg"); }
-/* iOS does not paint fixed backgrounds correctly. */
-@media (hover: none), (prefers-reduced-motion: reduce) { .photo { background-attachment: scroll; } }
+/* Parallax: the photo stays still while its section scrolls over it. A fixed layer clipped to the
+   section does this on iPhones too, where background-attachment: fixed does not work. */
+.photo { position: relative; z-index: 0; min-height: 60vh; background-color: #222; clip-path: inset(0); }
+.photo::before { content: ""; position: fixed; z-index: -1; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; background: #222 center / cover no-repeat; }
+.photo-boston::before { background-image: url("../images/boston.jpg"); }
+.photo-northeastern::before { background-image: linear-gradient(rgba(0, 0, 0, .55), rgba(0, 0, 0, .55)), url("../images/northeastern.jpg"); background-blend-mode: normal, luminosity; }
+.photo-tunnel::before { background-image: linear-gradient(rgba(0, 0, 0, .4), rgba(0, 0, 0, .4)), url("../images/tunnel.jpg"); }
+.photo-beach::before { background-image: url("../images/sunsetbeach.jpg"); }
+@media (prefers-reduced-motion: reduce) { .photo::before { position: absolute; height: 100%; } }
 
 #intro { min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; padding-top: 5rem; }
 #intro-text { width: 90%; margin: 2vh auto 5vh; padding: 3vh; text-align: center; color: #000; background: rgba(255, 255, 255, .6); }
@@ -45,8 +47,6 @@ nav a:hover, nav a:focus-visible { background: #4e4e4e; }
 #experience { min-height: 0; padding-bottom: 1px; }
 .prose p { max-width: 48rem; font-size: 1.15rem; }
 /* Photo sections carry dark translucent tiles. */
-#projects { background-color: #222; background-image: linear-gradient(rgba(0, 0, 0, .55), rgba(0, 0, 0, .55)), url("../images/northeastern.jpg"); background-blend-mode: normal, luminosity; }
-#skills { background-image: linear-gradient(rgba(0, 0, 0, .4), rgba(0, 0, 0, .4)), url("../images/tunnel.jpg"); }
 #projects, #skills { color: #fff; }
 #projects h2, #skills h2, #projects .wrap > .sub, #skills h3 { text-align: center; text-shadow: 0 1px 6px #000; }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 2rem; margin: 2rem 0; }
