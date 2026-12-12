@@ -37,29 +37,40 @@ nav a:hover, nav a:focus-visible { background: #4e4e4e; }
 #intro { min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; padding-top: 5rem; }
 #intro-text { width: 90%; margin: 2vh auto 5vh; padding: 3vh; text-align: center; color: #000; background: rgba(255, 255, 255, .6); }
 #intro-img { box-shadow: 1px 1px 2px #888; margin-bottom: 1vh; }
-#role { display: inline-block; min-height: 1.3em; padding: 0 .5vw; background: rgba(24, 240, 100, .8); }
+#role { display: inline-block; color: #fff; min-height: 1.3em; padding: 0 .5vw; background: rgba(24, 240, 100, .8); }
 #about-me { margin: 0 -1rem; padding: 2rem; text-align: center; color: #fff; background: rgba(0, 0, 0, .7); transform: skewY(-2deg); }
 #about-me > div { max-width: 60rem; margin: 0 auto; transform: skewY(2deg); }
 
 #title { margin: 0 0 .25rem; font-size: 1.5rem; }
 #experience { min-height: 0; padding-bottom: 1px; }
 .prose p { max-width: 48rem; font-size: 1.15rem; }
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1.5rem; margin: 1.5rem 0 2.5rem; }
-.card { display: flex; flex-direction: column; padding: 1.5rem; border: 1px solid #ddd; border-top: 4px solid #18c45c; border-radius: 3px; }
+/* Photo sections carry dark translucent tiles. */
+#projects { background-color: #222; background-image: linear-gradient(rgba(0, 0, 0, .55), rgba(0, 0, 0, .55)), url("../images/northeastern.jpg"); background-blend-mode: normal, luminosity; }
+#skills { background-image: linear-gradient(rgba(0, 0, 0, .4), rgba(0, 0, 0, .4)), url("../images/tunnel.jpg"); }
+#projects, #skills { color: #fff; }
+#projects h2, #skills h2, #projects .wrap > .sub, #skills h3 { text-align: center; text-shadow: 0 1px 6px #000; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 2rem; margin: 2rem 0; }
+.card, .tech li, #earlier { background: rgba(0, 0, 0, .8); border-radius: 3px; box-shadow: 0 2px 3px #000; }
+.card { display: flex; flex-direction: column; padding: 2rem 1.5rem; }
 .card h3 { margin-top: 0; }
 .card-links { margin: auto 0 0; }
-.card-links a { margin-right: 1.25rem; font-weight: 600; }
-#earlier { color: #555; }
+.card-links a { display: inline-block; margin: .5rem .5rem 0 0; padding: .3rem .9rem; color: #fff; text-decoration: none; background: rgba(255, 255, 255, .15); border-radius: 3px; }
+.card-links a:hover, .card-links a:focus-visible { color: #000; background: rgb(24, 240, 100); }
+#earlier { padding: 1rem 1.5rem; }
+#earlier a { color: #fff; }
 #earlier summary { cursor: pointer; font-size: 1.2rem; }
 #earlier ul { margin-top: .75rem; }
 
-#skills { color: #fff; text-align: center; }
-.skill-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 2rem; }
-.skill-box { display: flex; align-items: center; justify-content: center; gap: 1rem; min-height: 12rem; padding: 1rem; font-size: 4rem; color: #f4fff8; background: rgba(0, 0, 0, .8); border-radius: 3px; box-shadow: 0 2px 3px #000; }
-.skill-box img { max-width: 45%; max-height: 8rem; }
-.skill-box img[alt="LangChain"] { filter: brightness(0) invert(1); }
-.skill-text { font-size: 1.8rem; }
-.big { font-size: 8rem; }
+#skills h3 { margin: 2rem 0 1rem; }
+.topics, .tech { list-style: none; padding: 0; }
+.topics { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
+.topics li { padding: .3rem 1rem; font-size: 1.1rem; background: rgba(0, 0, 0, .8); border-radius: 3px; }
+.tech { display: grid; grid-template-columns: repeat(8, 1fr); gap: 1rem; }
+.tech li { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .75rem; min-height: 8.5rem; padding: .75rem .25rem; text-align: center; transition: color .3s; }
+.tech svg { width: 3rem; height: 3rem; fill: currentColor; }
+.tech li:hover { color: rgb(24, 240, 100); }
+@media (max-width: 64rem) { .tech { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 30rem) { .tech { grid-template-columns: repeat(2, 1fr); } }
 
 #photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 1rem; margin: 1.5rem 0; }
 #photos button { padding: 0; border: 4px solid #fefefe; background: none; cursor: zoom-in; }
