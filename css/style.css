@@ -10,10 +10,24 @@
   --header-tint: 0.62;    /* how dark the top bar is */
 }
 
+/* Accents: the Equilibria lilacs, and its headline and label fonts. */
+:root {
+  --lilac-deep: #5E548E;
+  --lilac: #7B5EA7;
+  --lilac-text: #D6C8F0;
+  --headline: "Arima Madurai", Georgia, serif;
+  --label: Figtree, "Helvetica Neue", sans-serif;
+}
+
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 3.2rem; }
 body { margin: 0; font-family: "Titillium Web", "Helvetica Neue", sans-serif; font-weight: 300; line-height: 1.6; color: #0a0a0a; background: #fefefe; }
 h1, h2, h3 { font-weight: 300; line-height: 1.3; margin: 0 0 .5rem; }
+.page h2, .page h3, #links h2, #about-me h2 { font-family: var(--headline); font-weight: 500; }
+.page h2, #links h2 { margin-bottom: 1.5rem; }
+.page h3, .panel .sub { color: var(--lilac-text); }
+.page li::marker { color: #A98BDB; }
+.top-bar, .topics, .tech, .card-links, #links ul { font-family: var(--label); font-weight: 400; }
 h1, section h2 { font-size: clamp(2rem, 5vw, 3rem); }
 h3 { font-size: 1.8rem; margin-top: 1.5rem; }
 p { margin: 0 0 1rem; }
@@ -22,38 +36,57 @@ a { color: #1468a0; }
 .sub { font-size: 1.2rem; margin-bottom: .25rem; }
 .wrap { max-width: 75rem; margin: 0 auto; padding: 0 1rem; }
 .page { min-height: 100vh; padding: 5.5rem 0 3rem; }
-.dark { background: #222; color: #fff; }
+.page h2, .page h3, .page .sub, #links h2 { text-shadow: 0 1px 6px rgba(0, 0, 0, .8); }
+.panel { padding: 1.5rem 2rem; text-shadow: 0 1px 4px rgba(0, 0, 0, .8); }
+.panel > :first-child { margin-top: 0; }
+.panel > :last-child { margin-bottom: 0; }
+@media (max-width: 30rem) { .panel { padding: 1.25rem; } }
 .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 2rem; }
 
 .top-bar { position: fixed; inset: 0 0 auto; z-index: 10; display: flex; align-items: center; justify-content: space-between; min-height: 3.2rem; padding: 0 1rem; color: #fff; }
-.top-bar::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(20, 24, 32, var(--header-tint)); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); }
+.top-bar::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(28, 22, 46, var(--header-tint)); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); }
+.brand { margin-right: auto; }
+#menu-toggle { margin-left: .6rem; }
 .top-bar a { color: #fff; text-decoration: none; }
 nav { display: flex; }
 nav a { padding: .7rem 1rem; }
-nav a:hover, nav a:focus-visible { background: rgba(255, 255, 255, .18); }
+nav a:hover, nav a:focus-visible { background: rgba(123, 94, 167, .55); }
 #menu-toggle { display: none; padding: .5rem .9rem; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .16); color: #fff; font: inherit; }
-@media (max-width: 48rem) {
+@media (max-width: 58rem) {
   #menu-toggle { display: block; }
   nav { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; background: rgba(0, 0, 0, .9); }
   nav.open { display: flex; }
 }
 
-/* Parallax: the photo stays still while its section scrolls over it. Each section clips a taller
-   backdrop, and the photo inside sticks to the top of the screen. background-attachment: fixed does
-   not work on iPhones, and fixed layers stop short of Safari's toolbar there. */
-.photo { position: relative; z-index: 0; min-height: 60vh; overflow: hidden; overflow: clip; background: #222; }
-.backdrop { --tall: calc(100vh + 8rem); position: absolute; z-index: -1; inset: calc(-1 * var(--tall) - 14vh) 0; pointer-events: none; }
-@supports (height: 100lvh) { .backdrop { --tall: calc(100lvh + 8rem); } }
-.backdrop > div { position: sticky; top: 0; height: calc(var(--tall) + 14vh); background: #222 center / cover no-repeat; }
-.photo-boston .backdrop > div { background-image: url("../images/boston.jpg"); }
-.photo-northeastern .backdrop > div { background-image: linear-gradient(rgba(0, 0, 0, var(--photo-dark)), rgba(0, 0, 0, var(--photo-dark))), url("../images/northeastern.jpg"); }
-.photo-tunnel .backdrop > div { background-image: linear-gradient(rgba(0, 0, 0, var(--photo-dark)), rgba(0, 0, 0, var(--photo-dark))), url("../images/tunnel.jpg"); }
-.photo-beach .backdrop > div { background-image: url("../images/sunsetbeach.jpg"); }
+/* One photo stage sits behind the whole page and sticks to the screen while the sections scroll over
+   it. Sticky, not fixed: fixed layers stop short of Safari's toolbar on iPhones. The canvas is drawn
+   by js/depth.js; the shots and the veil under it are for browsers without WebGL. */
+main { position: relative; z-index: 0; color: #fff; background: #222; }
+#backdrop { position: absolute; inset: 0; z-index: -1; overflow: hidden; overflow: clip; pointer-events: none; }
+#stage { position: sticky; top: 0; height: calc(100vh + 8rem); }
+@supports (height: 100lvh) { #stage { height: calc(100lvh + 8rem); } }
+#stage canvas, .shot, #veil { position: absolute; inset: 0; width: 100%; height: 100%; }
+#stage canvas { display: block; }
+.shot { display: none; background: center / cover no-repeat; }
+.shot:first-child { display: block; }
+#shot-boston { background-image: url("../images/boston.jpg"); }
+#shot-northeastern { background-image: url("../images/northeastern.jpg"); }
+#shot-tunnel { background-image: url("../images/tunnel.jpg"); }
+#shot-sunsetbeach { background-image: url("../images/sunsetbeach.jpg"); }
+#veil { background: #000; opacity: var(--photo-dark); }
+#view { min-height: 70vh; }
+.depth-view { --name-white: .92; }
+#see-depth { min-height: 2.25rem; margin-left: 1rem; padding: 0 1rem; border: 0; border-radius: 999px; background: linear-gradient(120deg, var(--lilac-deep), #8A66C4); color: #fff; font: inherit; font-size: .95rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
+#see-depth[hidden], #depth-note[hidden], #see-depth .short { display: none; }
+#see-depth:hover { background: linear-gradient(120deg, var(--lilac-deep), var(--lilac)); }
+#see-depth:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+#depth-note { position: absolute; top: calc(100% + .6rem); right: 1rem; max-width: min(21rem, calc(100vw - 2rem)); margin: 0; padding: .7rem 1rem; border-radius: 14px; background: rgba(26, 18, 46, .92); color: #fff; font-size: .95rem; line-height: 1.4; }
+@media (max-width: 64rem) { #see-depth .long { display: none; } #see-depth .short { display: inline; } }
 
 /* Clear crystal: a light blur and a faint sheen, so the photo behind stays visible. No borders. */
 .glass, .tech li, .topics li {
   border-radius: var(--glass-round);
-  background: linear-gradient(135deg, rgba(255, 255, 255, var(--glass-sheen)) 0%, rgba(255, 255, 255, calc(var(--glass-sheen) * .2)) 45%, rgba(255, 255, 255, calc(var(--glass-sheen) * .55)) 100%), rgba(10, 14, 22, var(--glass-tint));
+  background: linear-gradient(135deg, rgba(255, 255, 255, var(--glass-sheen)) 0%, rgba(255, 255, 255, calc(var(--glass-sheen) * .2)) 45%, rgba(255, 255, 255, calc(var(--glass-sheen) * .55)) 100%), rgba(32, 22, 58, var(--glass-tint));
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4); backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
   box-shadow: 0 10px 30px rgba(0, 0, 0, var(--glass-shadow));
 }
@@ -62,7 +95,7 @@ nav a:hover, nav a:focus-visible { background: rgba(255, 255, 255, .18); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass:not(.light), .tech li, .topics li { background: rgba(22, 28, 40, .86); } }
 @media (prefers-reduced-transparency: reduce) { .glass:not(.light), .tech li, .topics li { background: #1c212b; } .glass.light { background: #f2f2f4; } }
 
-#intro { min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding-top: 5rem; }
+#intro { overflow: hidden; overflow: clip; min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding-top: 5rem; }
 #intro-text { width: 90%; margin: 2vh auto 5vh; padding: 3vh; text-align: center; color: #000; }
 #intro-img { border-radius: 14px; box-shadow: 0 6px 18px rgba(0, 0, 0, .35); margin-bottom: 1vh; }
 #intro-text h2 { font-size: clamp(1.1rem, 6.2vw, 3rem); white-space: nowrap; margin-top: clamp(1rem, 3vh, 1.75rem); }
@@ -70,16 +103,15 @@ nav a:hover, nav a:focus-visible { background: rgba(255, 255, 255, .18); }
 #about-me { margin: 0 -1rem; padding: 2rem; text-align: center; color: #fff; background: rgba(0, 0, 0, .7); transform: skewY(-2deg); }
 #about-me > div { max-width: 60rem; margin: 0 auto; transform: skewY(2deg); }
 
-#experience { min-height: 0; padding-bottom: 1px; }
+#experience .panel { max-width: 54rem; }
 .prose p { max-width: 48rem; font-size: 1.15rem; }
-#projects, #skills { color: #fff; }
 #projects h2, #skills h2, #projects .wrap > .sub, #skills h3 { text-align: center; text-shadow: 0 1px 6px #000; }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 2rem; margin: 2rem 0; }
 .card { display: flex; flex-direction: column; padding: 2rem 1.5rem; }
 .card h3 { margin-top: 0; }
 .card-links { margin: auto 0 0; }
 .card-links a { display: inline-block; margin: .5rem .5rem 0 0; padding: .3rem .9rem; color: #fff; text-decoration: none; background: rgba(255, 255, 255, .16); border-radius: 999px; }
-.card-links a:hover, .card-links a:focus-visible { color: #000; background: rgb(24, 240, 100); }
+.card-links a:hover, .card-links a:focus-visible { background: var(--lilac); }
 #earlier { padding: 1rem 1.5rem; }
 #earlier a { color: #fff; }
 #earlier summary { cursor: pointer; font-size: 1.2rem; }
@@ -93,7 +125,7 @@ nav a:hover, nav a:focus-visible { background: rgba(255, 255, 255, .18); }
 .tech { --per-row: 8; display: flex; flex-wrap: wrap; justify-content: center; gap: 1.75rem 1rem; }
 .tech li { flex: 0 0 calc((100% - (var(--per-row) - 1) * 1rem) / var(--per-row) - .01px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .75rem; min-height: 8.5rem; padding: .75rem .25rem; text-align: center; transition: color .3s; }
 .tech svg { width: 3rem; height: 3rem; fill: currentColor; filter: drop-shadow(0 2px 5px rgba(0, 0, 0, .45)); }
-.tech li:hover { color: rgb(24, 240, 100); }
+.tech li:hover { color: var(--lilac-text); }
 @media (max-width: 64rem) { .tech { --per-row: 4; } }
 @media (max-width: 30rem) { .tech { --per-row: 2; } }
 
@@ -106,7 +138,8 @@ dialog img { max-width: 100%; max-height: 75vh; }
 dialog p { margin: .5rem 0 0; font-size: 1.4rem; }
 #viewer-close { position: absolute; top: 0; right: .5rem; border: 0; background: none; font-size: 1.8rem; cursor: pointer; }
 
-#links { min-height: 60vh; padding: 4rem 0; color: #f4fff8; background: #5d5d68 url("../images/lines.svg"); }
+#links { min-height: 60vh; padding: 4rem 0; color: #f4fff8; }
+#links h2 { text-align: center; }
 #links ul { list-style: none; padding: 0; width: max-content; margin: 2rem auto; font-size: 1.3rem; }
 #links li { margin: .8rem 0; }
 #links a { color: #fff; text-decoration: none; }
@@ -122,38 +155,25 @@ footer { padding: 1rem; text-align: right; color: #cacaca; background: #2e2e2e; 
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     @keyframes drift { from { transform: translate3d(0, var(--d), 0); } to { transform: translate3d(0, calc(-1 * var(--d)), 0); } }
-    @keyframes backdrop { to { transform: translate3d(0, -14vh, 0); } }
     @keyframes inside { from { transform: translate3d(0, -23%, 0); } to { transform: none; } }
-    @keyframes leave { to { transform: translate3d(0, 22vh, 0); } }
+    @keyframes leave { to { transform: translate3d(0, 12vh, 0); } }
     @keyframes leave-near { to { transform: translate3d(0, -6vh, 0); } }
 
-    .photo { view-timeline: --section block; }
-    .backdrop > div { animation: backdrop linear both; animation-timeline: --section; }
     #photos img { height: 130%; animation: inside linear both; animation-timeline: view(); }
 
-    .page h2, .page h3, .page .sub, .prose p, .columns p, .columns ul, .card, #earlier, .topics li, .tech li, #photos, #interests p, #links h2, #links li { animation: drift linear both; animation-timeline: view(); }
+    .page h2, .page h3, .page .wrap > .sub, .wrap > .panel, .columns, .cards, #earlier, .topics, .tech, #photos, #links h2, #links li { animation: drift linear both; animation-timeline: view(); }
     .page h2, #links h2 { --d: 44px; }
     .page h3, .page .sub { --d: 36px; }
-    .card h3 { animation: none; }
-    .prose p, .columns p, .columns ul, #interests p, #links li { --d: 28px; }
-    .columns > :last-child > * { --d: 48px; }
+    .page .card h3, .page .panel h3 { animation: none; }
+    #links li { --d: 28px; }
+    .wrap > .panel { --d: 26px; }
     #photos, #earlier { --d: 24px; }
-    .card { --d: 24px; }
-    .topics li { --d: 36px; }
-    .tech li { --d: 26px; }
-    @media (min-width: 64.01rem) {
-      .card:nth-child(2) { --d: 52px; }
-      .card:nth-child(3) { --d: 36px; }
-      .tech li:nth-child(8n + 2), .tech li:nth-child(8n + 7) { --d: 34px; }
-      .tech li:nth-child(8n + 3), .tech li:nth-child(8n + 6) { --d: 42px; }
-      .tech li:nth-child(8n + 4), .tech li:nth-child(8n + 5) { --d: 48px; }
-    }
-    @media (min-width: 30.01rem) and (max-width: 64rem) { .tech li:nth-child(4n + 2), .tech li:nth-child(4n + 3) { --d: 46px; } }
-    @media (max-width: 30rem) { .tech li:nth-child(2n) { --d: 46px; } .columns > :last-child > * { --d: 28px; } }
+    /* A row of tiles or cards moves as one piece, so neighbors always line up. */
+    .cards, .topics { --d: 34px; }
+    .tech, .columns { --d: 26px; }
 
     /* The first screen starts in place and separates as you leave it. */
     #intro-text { animation: leave linear both; animation-timeline: scroll(); animation-range: 0 100vh; }
     #intro-img { animation: leave-near linear both; animation-timeline: scroll(); animation-range: 0 100vh; }
   }
 }
-@media (prefers-reduced-motion: reduce) { .backdrop { inset: 0; } .backdrop > div { position: static; height: 100%; } }

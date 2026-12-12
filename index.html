@@ -7,7 +7,7 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Ronny Mathew</title>
   <meta name="description" content="Ronny Mathew: applied AI, machine learning, open source projects and photography.">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@300;400;600&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arima+Madurai:wght@500;700&amp;family=Figtree:wght@400;500;600&amp;family=Titillium+Web:wght@300;400;600&amp;display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" integrity="sha384-wvfXpqpZZVQGK6TAh5PVlGOfQNHSoD2xbE+QkPxCAFlNEevoEH3Sl0sibVcOQVnN" crossorigin="anonymous">
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -15,7 +15,6 @@
 
 <header class="top-bar">
   <a class="brand" href="#top">Ronny Mathew</a>
-  <button id="menu-toggle" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
   <nav id="menu" aria-label="Main">
     <a href="#intro">About</a>
     <a href="#experience">Experience</a>
@@ -25,11 +24,24 @@
     <a href="#interests">Interests</a>
     <a href="#links">Links</a>
   </nav>
+  <button id="see-depth" type="button" aria-pressed="false" hidden><span class="long">See what the AI sees</span><span class="short">AI view</span></button>
+  <p id="depth-note" role="status" hidden>Brighter is closer. An AI model worked out the depth from each flat photo.</p>
+  <button id="menu-toggle" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
 </header>
 
 <main>
-  <section id="intro" class="photo photo-boston">
-    <div class="backdrop" aria-hidden="true"><div></div></div>
+  <!-- The photo behind each section. js/depth.js blends from one to the next as you scroll. -->
+  <div id="backdrop" aria-hidden="true">
+    <div id="stage">
+      <div class="shot" id="shot-boston"></div>
+      <div class="shot" id="shot-northeastern"></div>
+      <div class="shot" id="shot-tunnel"></div>
+      <div class="shot" id="shot-sunsetbeach"></div>
+      <div id="veil"></div>
+    </div>
+  </div>
+
+  <section id="intro" data-photo="boston">
     <div id="intro-text" class="glass light">
       <img src="images/me.jpg" id="intro-img" width="150" alt="Ronny Mathew">
       <h1>RONNY MATHEW</h1>
@@ -43,21 +55,23 @@
     </div>
   </section>
 
-  <section id="experience" class="page dark">
+  <section id="experience" class="page" data-photo="boston" data-dim>
     <div class="wrap prose">
       <h2>Experience</h2>
+      <div class="glass panel">
       <h3>Director, AI</h3>
       <p class="sub">Rue Gilt Groupe, the members-only online shopping company behind Rue La La and Gilt</p>
       <p>I lead AI at Rue Gilt Groupe, where I have worked on data science and AI since 2018, first as a senior data scientist and then leading the team. My work covers what members see and how they find it: personalized home pages, recommendations, similar products and search, along with the AI platform those models run on and the use of generative AI across the company.</p>
       <p>Before that I worked as a software and DevOps engineer in Dubai and Bengaluru, then moved to Boston for graduate school and into machine learning.</p>
+      </div>
     </div>
   </section>
 
-  <section id="education" class="page dark">
+  <section id="education" class="page" data-photo="northeastern" data-dim>
     <div class="wrap">
       <h2>Education</h2>
       <div class="columns">
-        <div>
+        <div class="glass panel">
           <h3>Northeastern University</h3>
           <p class="sub">College of Computer and Information Science</p>
           <p>Master of Science in Computer Science</p>
@@ -74,7 +88,7 @@
           <p class="sub">Harvard Summer School</p>
           <p>STAT-100: Introduction to Quantitative Methods</p>
         </div>
-        <div>
+        <div class="glass panel">
           <h3>Heriot-Watt University</h3>
           <p>Master of Science in Computer Systems Management, Distinction with Honors</p>
           <ul>
@@ -96,8 +110,7 @@
     </div>
   </section>
 
-  <section id="projects" class="page photo photo-northeastern">
-    <div class="backdrop" aria-hidden="true"><div></div></div>
+  <section id="projects" class="page" data-photo="northeastern" data-dim>
     <div class="wrap">
       <h2>Projects</h2>
       <p class="sub">Recent open source work</p>
@@ -132,8 +145,7 @@
     </div>
   </section>
 
-  <section id="skills" class="page photo photo-tunnel">
-    <div class="backdrop" aria-hidden="true"><div></div></div>
+  <section id="skills" class="page" data-photo="tunnel" data-dim>
     <div class="wrap">
       <h2>Technology</h2>
       <ul class="topics">
@@ -191,27 +203,35 @@
     </div>
   </section>
 
-  <section id="interests" class="page dark">
+  <section id="interests" class="page" data-photo="sunsetbeach" data-dim>
     <div class="wrap">
       <h2>Interests</h2>
+      <div class="glass panel">
       <h3>Photography</h3>
       <p>There are so many wonderful things around us that we take for granted. Through photography, I hope to bring these to attention, so that everyone can appreciate its beauty. The photos you find on this site are some of my work. If you are a fellow photographer, connect with me on 500px.</p>
+      </div>
       <div id="photos" class="glass">
         <button type="button" data-caption="Inside Chicago"><img src="images/chicago.jpg" alt="Inside Chicago" loading="lazy"></button>
         <button type="button" data-caption="After the Storm"><img src="images/sunset.jpg" alt="Sunset after the storm" loading="lazy"></button>
         <button type="button" data-caption="Boston Harbor"><img src="images/harbor.jpg" alt="Boston Harbor" loading="lazy"></button>
         <button type="button" data-caption="Bridge in the Sunset"><img src="images/bridge.jpg" alt="Boston bridge in the sunset" loading="lazy"></button>
       </div>
+      <div class="columns">
+      <div class="glass panel">
       <h3>Music</h3>
       <p>Music is one of the things that I cannot live without. It sets the pace of my day and sometimes even inspires me. If I like a song, I learn the lyrics by the next day. I'm also an occasional singer, connect with me on SoundCloud to listen to some of my tracks.</p>
+      </div>
+      <div class="glass panel">
       <h3>Travel</h3>
       <p>New Places, New Experiences. I have been traveling most of my life. It is difficult to find a place that I haven't been to in the cities that I have lived in. Most of my snaps are from my travels.</p>
+      </div>
+      </div>
     </div>
   </section>
 
-  <div class="photo photo-beach" aria-hidden="true"><div class="backdrop"><div></div></div></div>
+  <div id="view" data-photo="sunsetbeach" aria-hidden="true"></div>
 
-  <section id="links">
+  <section id="links" data-photo="sunsetbeach" data-dim>
     <div class="wrap">
       <h2>Connect with me</h2>
       <ul>
@@ -235,5 +255,6 @@
 </dialog>
 
 <script src="js/script.js"></script>
+<script src="js/depth.js"></script>
 </body>
 </html>
