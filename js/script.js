@@ -30,7 +30,7 @@
   // Typed roles in the header.
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var role = document.getElementById('role');
-  var words = ['AI', 'AGENTS', 'APPS', 'HARDWARE', 'VISION', 'NLP', 'DATA', 'ANALYTICS', 'WEB', 'SOFTWARE'];
+  var words = ['AI', 'AGENTS', 'APPS', 'HARDWARE', 'VISION', 'NLP', 'DATA', 'ANALYTICS', 'WEB', 'SOFTWARE', 'ENGINEERING'];
   var word = 0, length = words[0].length, deleting = true;
   function step() {
     length += deleting ? -1 : 1;
