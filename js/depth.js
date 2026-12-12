@@ -12,14 +12,14 @@
     'in vec2 at; out vec4 color;',
     'uniform sampler2D photoA, depthA, photoB, depthB;',
     'uniform vec2 coverA, coverB, shiftA, shiftB, sweep;',  // sweep: the depth map shows between y = sweep.x and sweep.y
-    'uniform float panA, panB, blend, dark;',
-    'const float STEPS = 28., FOCUS = .35;',
+    'uniform float panA, panB, blend, dark, still, soften;',  // still: the depth that does not move; soften: how smooth the contour lines are
+    'const float STEPS = 28.;',
     'vec3 scene(sampler2D photo, sampler2D depth, vec2 cover, vec2 shift, float pan) {',
     '  vec2 base = (at - .5) * cover + .5 + vec2(0., pan), uv = base, last = base;',
     '  float layer = 1., near = 0., before = 0.;',
     // Walk from the nearest layer to the farthest and stop at the first surface met.
     '  for (float i = 0.; i <= STEPS; i++) {',
-    '    layer = 1. - i / STEPS; uv = base + shift * (layer - FOCUS); near = texture(depth, uv).r;',
+    '    layer = 1. - i / STEPS; uv = base + shift * (layer - still); near = texture(depth, uv).r;',
     '    if (near >= layer) break;',
     '    last = uv; before = layer - near;',
     '  }',
@@ -31,7 +31,7 @@
     '  map = mix(map, vec3(.12, .82, .66), smoothstep(.4, 1., d));',
     // The map has 256 steps, so average a small ring of samples to keep the contour lines smooth.
     '  float soft = d * 2.;',
-    '  for (int i = 0; i < 16; i++) { float a = float(i) * 2.4; soft += texture(depth, uv + vec2(cos(a), sin(a)) * (.0012 + .0006 * float(i)) * vec2(1., 1.33)).r; }',
+    '  for (int i = 0; i < 16; i++) { float a = float(i) * 2.4; soft += texture(depth, uv + vec2(cos(a), sin(a)) * soften * (.0012 + .0006 * float(i)) * vec2(1., 1.33)).r; }',
     '  soft /= 18.;',
     '  float rings = soft * 18., edge = abs(fract(rings) - .5) / max(fwidth(rings), .0001);',
     '  map += vec3(.48, .36, .78) * (1. - smoothstep(0., 1.2, edge)) * smoothstep(.02, .06, soft);',
@@ -84,26 +84,33 @@
   }
   function load(src) { var image = new Image(); image.src = src; return image.decode().then(function () { return image; }); }
 
-  function setUp() {
-    canvas = document.createElement('canvas');
-    gl = canvas.getContext('webgl2', { antialias: false, alpha: false });
-    if (!gl) return;
-    var program = gl.createProgram();
+  // Prepares a canvas to draw with the shaders above. Gives back where its settings live, or null.
+  function prepare(gl) {
+    var program = gl.createProgram(), found = {};
     gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, VERTEX));
     gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, FRAGMENT));
     gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) { gl = null; return; }
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
     gl.useProgram(program);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     var p = gl.getAttribLocation(program, 'p');
     gl.enableVertexAttribArray(p); gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
-    ['photoA', 'depthA', 'photoB', 'depthB', 'coverA', 'coverB', 'shiftA', 'shiftB', 'panA', 'panB', 'blend', 'sweep', 'dark'].forEach(function (key) { at[key] = gl.getUniformLocation(program, key); });
-    ['photoA', 'depthA', 'photoB', 'depthB'].forEach(function (key, unit) { gl.uniform1i(at[key], unit); });
+    ['photoA', 'depthA', 'photoB', 'depthB', 'coverA', 'coverB', 'shiftA', 'shiftB', 'panA', 'panB', 'blend', 'sweep', 'dark', 'still', 'soften'].forEach(function (key) { found[key] = gl.getUniformLocation(program, key); });
+    ['photoA', 'depthA', 'photoB', 'depthB'].forEach(function (key, unit) { gl.uniform1i(found[key], unit); });
+    gl.uniform1f(found.still, .35); gl.uniform1f(found.soften, 1);
+    return found;
+  }
+
+  function setUp() {
+    canvas = document.createElement('canvas');
+    gl = canvas.getContext('webgl2', { antialias: false, alpha: false });
+    at = gl && prepare(gl);
+    if (!at) { gl = null; return; }
     canvas.addEventListener('webglcontextlost', function () { gl = null; canvas.remove(); button.hidden = true; frame(); });
   }
 
-  function texture(image) {
+  function texture(gl, image) {
     var made = gl.createTexture();
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, made);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
@@ -117,7 +124,7 @@
     var name = order[0], photo = photos[name];
     Promise.all([load('images/' + name + '.jpg'), load('images/' + name + '-depth.jpg')]).then(function (images) {
       if (!gl) return;
-      photo.photo = texture(images[0]); photo.depth = texture(images[1]);
+      photo.photo = texture(gl, images[0]); photo.depth = texture(gl, images[1]);
       photo.aspect = images[0].naturalWidth / images[0].naturalHeight;
       photo.ready = true;
       if (!canvas.parentNode) {
@@ -163,6 +170,33 @@
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
+  // The portrait gets the same treatment on a small canvas of its own.
+  var portrait = { box: document.getElementById('portrait') };
+  function startPortrait() {
+    Promise.all([load('images/me.jpg'), load('images/me-depth.jpg')]).then(function (images) {
+      var own = document.createElement('canvas'), pen = own.getContext('webgl2', { antialias: false, alpha: false });
+      var found = pen && prepare(pen);
+      if (!found) return;
+      own.width = own.height = Math.round(portrait.box.clientWidth * Math.min(window.devicePixelRatio || 1, 3));
+      own.setAttribute('aria-hidden', 'true');
+      var photo = texture(pen, images[0]), depth = texture(pen, images[1]);
+      [photo, depth, photo, depth].forEach(function (made, unit) { pen.activeTexture(pen.TEXTURE0 + unit); pen.bindTexture(pen.TEXTURE_2D, made); });
+      pen.viewport(0, 0, own.width, own.height);
+      pen.uniform2f(found.coverA, .9, .9);
+      pen.uniform1f(found.still, .7); pen.uniform1f(found.soften, .5);  // the person holds still and the street moves behind
+      portrait.at = found; portrait.gl = pen;
+      own.addEventListener('webglcontextlost', function () { portrait.gl = null; own.remove(); });
+      drawPortrait(); portrait.box.appendChild(own);
+    }).catch(function () {});
+  }
+  function drawPortrait() {
+    var pen = portrait.gl, gone = still ? 0 : window.scrollY / window.innerHeight;
+    if (!pen || gone > 1) return;
+    pen.uniform2f(portrait.at.shiftA, .05 * (eased.x + gone * .5), .05 * (eased.y * .5 + gone * .8));
+    pen.uniform2f(portrait.at.sweep, sweep.x, sweep.y);
+    pen.drawArrays(pen.TRIANGLES, 0, 3);
+  }
+
   // Without WebGL: the same blend with the stylesheet's photos.
   function plain(now) {
     names.forEach(function (name) {
@@ -178,7 +212,7 @@
     queued = false;
     var dx = mouse.x - eased.x, dy = mouse.y - eased.y, moving = Math.abs(dx) + Math.abs(dy) > .002;
     eased.x += dx * .08; eased.y += dy * .08;
-    draw();
+    draw(); drawPortrait();
     if (moving || sweeping) frame();
   }
 
@@ -221,6 +255,7 @@
 
   setUp();
   draw();
+  if (gl) startPortrait();
   var first = where().a;
   loadAll([first].concat(names.filter(function (name) { return name !== first; })));
 })();
