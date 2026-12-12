@@ -41,7 +41,6 @@ nav a:hover, nav a:focus-visible { background: #4e4e4e; }
 #about-me { margin: 0 -1rem; padding: 2rem; text-align: center; color: #fff; background: rgba(0, 0, 0, .7); transform: skewY(-2deg); }
 #about-me > div { max-width: 60rem; margin: 0 auto; transform: skewY(2deg); }
 
-#title { margin: 0 0 .25rem; font-size: 1.5rem; }
 #experience { min-height: 0; padding-bottom: 1px; }
 .prose p { max-width: 48rem; font-size: 1.15rem; }
 /* Photo sections carry dark translucent tiles. */
@@ -65,12 +64,12 @@ nav a:hover, nav a:focus-visible { background: #4e4e4e; }
 .topics, .tech { list-style: none; padding: 0; }
 .topics { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
 .topics li { padding: .3rem 1rem; font-size: 1.1rem; background: rgba(0, 0, 0, .8); border-radius: 3px; }
-.tech { display: grid; grid-template-columns: repeat(8, 1fr); gap: 1rem; }
-.tech li { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .75rem; min-height: 8.5rem; padding: .75rem .25rem; text-align: center; transition: color .3s; }
+.tech { --per-row: 8; display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
+.tech li { flex: 0 0 calc((100% - (var(--per-row) - 1) * 1rem) / var(--per-row) - .01px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .75rem; min-height: 8.5rem; padding: .75rem .25rem; text-align: center; transition: color .3s; }
 .tech svg { width: 3rem; height: 3rem; fill: currentColor; }
 .tech li:hover { color: rgb(24, 240, 100); }
-@media (max-width: 64rem) { .tech { grid-template-columns: repeat(4, 1fr); } }
-@media (max-width: 30rem) { .tech { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 64rem) { .tech { --per-row: 4; } }
+@media (max-width: 30rem) { .tech { --per-row: 2; } }
 
 #photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 1rem; margin: 1.5rem 0; }
 #photos button { padding: 0; border: 4px solid #fefefe; background: none; cursor: zoom-in; }
